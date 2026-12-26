@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mytool"
+version = "0.1.0"
+description = "跨平台全能运维工具箱框架：Linux/Windows 自动识别 + 命令组插件"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "YG" }]
+dependencies = []
+
+[project.scripts]
+mytool = "mytool_cli:main"
+
+[tool.setuptools]
+py-modules = ["mytool_cli"]
+packages = ["linux", "linux.tasks", "windows", "windows.tasks"]
+
+[tool.setuptools.package-data]
+linux = ["templates/*"]
