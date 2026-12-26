@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mytool"
-version = "0.1.0"
+version = "0.1.1"
 description = "跨平台全能运维工具箱框架：Linux/Windows 自动识别 + 命令组插件"
 readme = "README.md"
 requires-python = ">=3.8"
