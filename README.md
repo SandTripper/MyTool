@@ -71,7 +71,16 @@ python -m windows.bin activate --method kms --apply
 | `sec audit\|fail2ban\|sshkey` | 安全基线、防爆破、密钥 |
 | `user add\|sudo\|del` | 用户与权限 |
 | `docker install\|clean` | docker-ce 安装与清理 |
+| `wireguard install\|status\|client` | 安装 WireGuard；`--endpoint` 时生成服务端 `wg0.conf` + 开机自启 + IPv4 转发；`client` 添加 peer 并输出客户端配置/二维码 |
 | `doctor` | 环境自检（只读） |
+
+WireGuard 示例：
+
+```bash
+mytool wireguard install --endpoint <公网IP或域名> --port 51820 --address 10.0.0.1/24
+mytool wireguard status
+mytool wireguard client --name phone --out phone.conf --qr
+```
 
 `init` 直接跑上游脚本，但不用手动敲 11 次 y/n：
 
@@ -131,7 +140,7 @@ python3 build.py linux --clean
 所以 `all` 在本机只会产出本平台那一份，另一个由 `.github/workflows/build.yml` 的 matrix 出包：
 
 ```bash
-git tag v0.1.1 && git push origin v0.1.1   # CI 自动出两个产物并挂 Release
+git tag v0.1.2 && git push origin v0.1.2   # CI 自动出两个产物并挂 Release
 ```
 
 ## 加一个新命令

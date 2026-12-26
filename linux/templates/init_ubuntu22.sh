@@ -1,5 +1,5 @@
 #!/bin/bash
-# Ubuntu 22.04 服务器初始化脚本
+# Ubuntu 22.04 / 24.04 服务器初始化脚本（按 /etc/os-release 的代号自动适配软件源与包名）
 # 用法: sudo bash init_ubuntu22.sh
 
 set -euo pipefail
@@ -9,6 +9,18 @@ if [ "$(id -u)" -ne 0 ]; then
     echo "错误: 请以 root 用户运行本脚本" >&2
     exit 1
 fi
+
+# 只支持 Ubuntu 22.04 (jammy) / 24.04 (noble)，避免把跨版本软件源写进系统
+# shellcheck disable=SC1091
+. /etc/os-release
+CODENAME="${VERSION_CODENAME:-}"
+case "$CODENAME" in
+    jammy|noble) ;;
+    *)
+        echo "错误: 仅支持 Ubuntu 22.04 (jammy) / 24.04 (noble)，当前: ${PRETTY_NAME:-unknown}" >&2
+        exit 1
+        ;;
+esac
 
 # --- 交互式询问 ---
 read -r -p "Do you want to disable the firewall (ufw)? (y/n): " stop_firewalld
@@ -85,21 +97,21 @@ apt purge needrestart -y || true
 # 替换 apt 国内源
 if [ "$change_apt_repos" = "y" ]; then
     cp -n /etc/apt/sources.list /etc/apt/sources.list.old 2>/dev/null || true
-    # Ubuntu 22.04 默认源是 deb822 格式 (ubuntu.sources)，需一并禁用，否则官方源仍然生效
+    # 默认源是 deb822 格式 (ubuntu.sources)，需一并禁用，否则官方源仍然生效
     if [ -f /etc/apt/sources.list.d/ubuntu.sources ]; then
         mv /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list.d/ubuntu.sources.bak
     fi
     tee /etc/apt/sources.list > /dev/null <<EOF
-deb http://mirrors.aliyun.com/ubuntu/ jammy main restricted universe multiverse
-deb-src http://mirrors.aliyun.com/ubuntu/ jammy main restricted universe multiverse
-deb http://mirrors.aliyun.com/ubuntu/ jammy-security main restricted universe multiverse
-deb-src http://mirrors.aliyun.com/ubuntu/ jammy-security main restricted universe multiverse
-deb http://mirrors.aliyun.com/ubuntu/ jammy-updates main restricted universe multiverse
-deb-src http://mirrors.aliyun.com/ubuntu/ jammy-updates main restricted universe multiverse
-deb http://mirrors.aliyun.com/ubuntu/ jammy-proposed main restricted universe multiverse
-deb-src http://mirrors.aliyun.com/ubuntu/ jammy-proposed main restricted universe multiverse
-deb http://mirrors.aliyun.com/ubuntu/ jammy-backports main restricted universe multiverse
-deb-src http://mirrors.aliyun.com/ubuntu/ jammy-backports main restricted universe multiverse
+deb http://mirrors.aliyun.com/ubuntu/ ${CODENAME} main restricted universe multiverse
+deb-src http://mirrors.aliyun.com/ubuntu/ ${CODENAME} main restricted universe multiverse
+deb http://mirrors.aliyun.com/ubuntu/ ${CODENAME}-security main restricted universe multiverse
+deb-src http://mirrors.aliyun.com/ubuntu/ ${CODENAME}-security main restricted universe multiverse
+deb http://mirrors.aliyun.com/ubuntu/ ${CODENAME}-updates main restricted universe multiverse
+deb-src http://mirrors.aliyun.com/ubuntu/ ${CODENAME}-updates main restricted universe multiverse
+deb http://mirrors.aliyun.com/ubuntu/ ${CODENAME}-proposed main restricted universe multiverse
+deb-src http://mirrors.aliyun.com/ubuntu/ ${CODENAME}-proposed main restricted universe multiverse
+deb http://mirrors.aliyun.com/ubuntu/ ${CODENAME}-backports main restricted universe multiverse
+deb-src http://mirrors.aliyun.com/ubuntu/ ${CODENAME}-backports main restricted universe multiverse
 EOF
     apt-get update
 fi
@@ -108,7 +120,7 @@ fi
 if [ "$change_apt_repos" != "y" ]; then
     apt-get update
 fi
-apt install -y wget netcat iftop vim net-tools python3.10 screen gzip zip unzip nginx git curl python3-pip
+apt install -y wget netcat-openbsd iftop vim net-tools python3 screen gzip zip unzip nginx git curl python3-pip
 
 # 替换 pip 国内源
 if [ "$change_pip_repos" = "y" ]; then

@@ -8,3 +8,4 @@ from linux.tasks import net     # noqa: F401
 from linux.tasks import sec     # noqa: F401
 from linux.tasks import user    # noqa: F401
 from linux.tasks import docker  # noqa: F401
+from linux.tasks import wireguard  # noqa: F401

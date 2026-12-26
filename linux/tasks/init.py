@@ -76,7 +76,7 @@ def _fetch(ctx, url: str, offline: bool):
     return read_template(FALLBACK), "builtin"
 
 
-@task("init", desc="Ubuntu 新机初始化（执行 InitSystem/init_ubuntu22.sh，参数化交互）",
+@task("init", desc="Ubuntu 22.04/24.04 新机初始化（执行 InitSystem/init_ubuntu22.sh，参数化交互）",
       params=[
           Param("disable_ufw", kind="bool", help="停用 ufw 防火墙"),
           Param("change_dns", kind="bool", help="改 DNS 为 119.29.29.29 等"),
@@ -104,6 +104,12 @@ def _fetch(ctx, url: str, offline: bool):
 def init(ctx, o) -> int:
     if not ctx.profile.has_apt:
         ui.err("该脚本只适用于 Debian/Ubuntu 系")
+        return 1
+
+    prof = ctx.profile
+    if prof.distro_id != "ubuntu" or prof.codename not in ("jammy", "noble"):
+        ui.err(f"init 脚本只支持 Ubuntu 22.04 (jammy) / 24.04 (noble)，"
+               f"当前: {prof.distro_name or 'unknown'}（{prof.codename or '?'}）")
         return 1
 
     text, source = _fetch(ctx, o["script"], o["offline"])

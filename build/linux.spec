@@ -12,7 +12,8 @@ a = Analysis(
     datas=[(os.path.join(ROOT, "linux", "templates"), "linux/templates")],
     hiddenimports=[],
     hookspath=[],
-    runtime_hooks=[],
+    # 还原 LD_LIBRARY_PATH，防止子进程（apt / dpkg-deb）加载到打包的 liblzma.so.5
+    runtime_hooks=[os.path.join(ROOT, "linux", "rthook_env.py")],
     excludes=[
         "windows", "windows.app", "windows.tasks", "windows.ctx", "windows.profile",
         "tkinter", "unittest", "pydoc", "test", "distutils", "setuptools", "pip",
