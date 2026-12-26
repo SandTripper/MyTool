@@ -140,7 +140,7 @@ python3 build.py linux --clean
 所以 `all` 在本机只会产出本平台那一份，另一个由 `.github/workflows/build.yml` 的 matrix 出包：
 
 ```bash
-git tag v0.1.2 && git push origin v0.1.2   # CI 自动出两个产物并挂 Release
+git tag v0.1.3 && git push origin v0.1.3   # CI 自动出两个产物并挂 Release
 ```
 
 ## 加一个新命令

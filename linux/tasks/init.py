@@ -68,11 +68,11 @@ def _fetch(ctx, url: str, offline: bool):
             ui.ok(f"已下载 {len(text.splitlines())} 行 → {cache}")
             return text, f"remote:{url}"
 
-    if cache.exists():
-        ui.warn("拉取失败，使用本地缓存")
-        return cache.read_text(encoding="utf-8"), f"cache:{cache}"
-
-    ui.warn("无网络也无缓存，使用内置副本")
+    # 拉取失败/--offline 一律用随二进制打包的内置副本，避免用到上一次残留的旧缓存
+    if cache.exists() and _sha(cache.read_text(encoding="utf-8")) != _sha(read_template(FALLBACK)):
+        ui.warn("拉取失败：本地缓存与内置副本不一致，忽略缓存，使用内置副本")
+    else:
+        ui.warn("拉取失败，使用内置副本")
     return read_template(FALLBACK), "builtin"
 
 

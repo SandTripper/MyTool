@@ -59,7 +59,7 @@ def _build_parser() -> argparse.ArgumentParser:
     common = _common()
     p = argparse.ArgumentParser(prog=PROG, parents=[common],
                                 description="mytool · Linux 工具箱")
-    p.add_argument("-V", "--version", action="version", version="mytool linux 0.1.2")
+    p.add_argument("-V", "--version", action="version", version="mytool linux 0.1.3")
     sub = p.add_subparsers(dest="_group", metavar="<命令组>")
 
     for gname, tasks in registry.groups().items():
