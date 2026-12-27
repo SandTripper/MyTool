@@ -7,12 +7,14 @@ from __future__ import annotations
 
 import ipaddress
 import re
+import sys
 
 from linux import ui
 from linux.registry import Param, task
 
 CONF_DIR = "/etc/wireguard"
 CONF_FILE = "/etc/wireguard/wg0.conf"
+CLIENT_DIR = "/etc/wireguard/clients"
 META_FILE = "/etc/wireguard/mytool.env"
 SYSCTL_FILE = "/etc/sysctl.d/99-wireguard.conf"
 
@@ -131,17 +133,17 @@ def status(ctx, o) -> int:
     return 0
 
 
-@task("wireguard.client", desc="新增客户端 peer，生成 client.conf（可 --qr 出二维码）",
+@task("wireguard.client", desc="新增客户端 peer，自动存配置并直接出二维码（手机扫码即用）",
       params=[
           Param("name", required=True, help="客户端名，如 phone / laptop"),
           Param("address", default="", help="客户端隧道地址，留空自动取网段内下一个空闲地址"),
-          Param("out", default="", help="把客户端配置写到这个文件（默认打印到终端）"),
-          Param("qr", kind="bool", help="同时用 qrencode 在终端显示二维码"),
+          Param("out", default="", help="配置写到这个文件（默认 /etc/wireguard/clients/<name>.conf）"),
+          Param("qr", kind="bool", help="显示二维码（终端下默认就会显示；没装 qrencode 会自动装）"),
       ],
       needs_root=True, danger="caution",
       examples=[
-          "mytool wireguard client --name phone --out phone.conf",
-          "mytool wireguard client --name laptop --qr",
+          "mytool wireguard client --name phone",
+          "mytool wireguard client --name laptop --out laptop.conf",
       ])
 def client(ctx, o) -> int:
     if ctx.dry_run:
@@ -201,22 +203,35 @@ PersistentKeepalive = 25
         ctx.run(["/bin/bash", "-c", "wg syncconf wg0 <(wg-quick strip wg0)"], sudo=True,
                 timeout=60, check=False)
 
-    if o["out"]:
-        ctx.write_text(o["out"], client_conf, mode="600", sudo=False, backup=False)
-    else:
-        ui.section("客户端配置")
+    out = o["out"]
+    if not out:
+        out = f"{CLIENT_DIR}/{o['name']}.conf"
+        ctx.run(["install", "-d", "-m", "700", CLIENT_DIR], sudo=True)
+    ctx.write_text(out, client_conf, mode="600", backup=False)
+    if ctx.dry_run:
+        ui.section("客户端配置（预演）")
         print(client_conf)
+
+    show_qr = o["qr"] or (not ctx.dry_run and sys.stdout.isatty())
+    if show_qr:
+        if ctx.dry_run:
+            ui.dry("qrencode -t ansiutf8 < 客户端配置")
+        else:
+            if not ctx.has("qrencode") and o["qr"]:
+                ctx.run(["apt-get", "install", "-y", "qrencode"], sudo=True, timeout=300, quiet=True)
+            if ctx.has("qrencode"):
+                ui.section("手机扫码：WireGuard App → + → 扫描二维码")
+                ctx.run(["qrencode", "-t", "ansiutf8"], input_text=client_conf,
+                        capture=False, check=False)
+            elif o["qr"]:
+                ui.warn("qrencode 没装上，改用配置文件导入")
+            else:
+                ui.warn("没装 qrencode，未显示二维码（加 --qr 会自动安装）")
 
     if ctx.dry_run:
         ui.info("dry-run：未改动服务端配置")
     else:
         ui.ok(f"已添加 peer {o['name']} → {client_ip}/32")
-    if o["qr"]:
-        if ctx.dry_run:
-            ui.dry("qrencode -t ansiutf8 < 客户端配置")
-        elif ctx.has("qrencode"):
-            ctx.run(["qrencode", "-t", "ansiutf8"], input_text=client_conf,
-                    capture=False, check=False)
-        else:
-            ui.warn("没装 qrencode（apt install qrencode），已跳过二维码")
+        ui.info(f"配置已保存: {out}")
+        ui.info(f"电脑导入: scp root@{meta['ENDPOINT']}:{out} .")
     return 0

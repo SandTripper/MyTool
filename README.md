@@ -79,7 +79,7 @@ WireGuard 示例：
 ```bash
 mytool wireguard install --endpoint <公网IP或域名> --port 51820 --address 10.0.0.1/24
 mytool wireguard status
-mytool wireguard client --name phone --out phone.conf --qr
+mytool wireguard client --name phone     # 自动存 /etc/wireguard/clients/phone.conf 并显示二维码，手机扫码即用
 ```
 
 `init` 直接跑上游脚本，但不用手动敲 11 次 y/n：
@@ -140,7 +140,7 @@ python3 build.py linux --clean
 所以 `all` 在本机只会产出本平台那一份，另一个由 `.github/workflows/build.yml` 的 matrix 出包：
 
 ```bash
-git tag v0.1.3 && git push origin v0.1.3   # CI 自动出两个产物并挂 Release
+git tag v0.1.4 && git push origin v0.1.4   # CI 自动出两个产物并挂 Release
 ```
 
 ## 加一个新命令
