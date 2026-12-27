@@ -79,8 +79,8 @@ WireGuard 示例：
 ```bash
 mytool wireguard install --endpoint <公网IP或域名> --port 51820 --address 10.0.0.1/24
 mytool wireguard status
-mytool wireguard client --name phone     # 全流量走 VPN（0.0.0.0/0），自动存 /etc/wireguard/clients/phone.conf 并出二维码
-mytool wireguard client --name laptop --mode split   # 只有 VPN 网段（10.0.0.0/24）走隧道，其余走本地
+mytool wireguard client --name phone        # 默认 split：只有 VPN 网段(10.0.0.0/24)走隧道，公网路由不动；自动存 /etc/wireguard/clients/phone.conf 并出二维码
+mytool wireguard client --name laptop --mode full    # 显式全隧道：所有 IPv4 走 VPN，客户端需能握手且服务端 NAT 正常
 ```
 
 `init` 直接跑上游脚本，但不用手动敲 11 次 y/n：
@@ -141,7 +141,7 @@ python3 build.py linux --clean
 所以 `all` 在本机只会产出本平台那一份，另一个由 `.github/workflows/build.yml` 的 matrix 出包：
 
 ```bash
-git tag v0.1.5 && git push origin v0.1.5   # CI 自动出两个产物并挂 Release
+git tag v0.1.6 && git push origin v0.1.6   # CI 自动出两个产物并挂 Release
 ```
 
 ## 加一个新命令

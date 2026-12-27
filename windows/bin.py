@@ -58,7 +58,7 @@ def _build_parser() -> argparse.ArgumentParser:
     common = _common()
     p = argparse.ArgumentParser(prog=PROG, parents=[common],
                                 description="mytool · Windows 工具箱")
-    p.add_argument("-V", "--version", action="version", version="mytool windows 0.1.5")
+    p.add_argument("-V", "--version", action="version", version="mytool windows 0.1.6")
     sub = p.add_subparsers(dest="_group", metavar="<命令组>")
 
     for gname, tasks in registry.groups().items():
