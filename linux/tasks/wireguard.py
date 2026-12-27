@@ -139,11 +139,14 @@ def status(ctx, o) -> int:
           Param("address", default="", help="客户端隧道地址，留空自动取网段内下一个空闲地址"),
           Param("out", default="", help="配置写到这个文件（默认 /etc/wireguard/clients/<name>.conf）"),
           Param("qr", kind="bool", help="显示二维码（终端下默认就会显示；没装 qrencode 会自动装）"),
+          Param("mode", default="full", choices=("full", "split"),
+                help="full=全部流量走 VPN；split=只有 VPN 网段走隧道（不用自己写网段）"),
       ],
       needs_root=True, danger="caution",
       examples=[
           "mytool wireguard client --name phone",
-          "mytool wireguard client --name laptop --out laptop.conf",
+          "mytool wireguard client --name laptop --mode split",
+          "mytool wireguard client --name tablet --out tablet.conf",
       ])
 def client(ctx, o) -> int:
     if ctx.dry_run:
@@ -185,6 +188,7 @@ def client(ctx, o) -> int:
         return 1
 
     cpriv, cpub = _keypair(ctx)
+    allowed = "0.0.0.0/0" if o["mode"] == "full" else meta["NETWORK"]
     client_conf = f"""[Interface]
 PrivateKey = {cpriv}
 Address = {client_ip}/32
@@ -193,7 +197,7 @@ DNS = {meta['DNS']}
 [Peer]
 PublicKey = {meta['SERVER_PUBKEY']}
 Endpoint = {meta['ENDPOINT']}:{meta['PORT']}
-AllowedIPs = 0.0.0.0/0
+AllowedIPs = {allowed}
 PersistentKeepalive = 25
 """
     new_conf = conf.rstrip() + f"\n\n# client: {o['name']}\n[Peer]\nPublicKey = {cpub}\nAllowedIPs = {client_ip}/32\n"
